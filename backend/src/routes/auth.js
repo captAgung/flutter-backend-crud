@@ -43,8 +43,21 @@ router.post('/login', async (req, res) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(400).json({ message: 'Invalid credentials' });
 
+    // ensure last_login column exists (SQLite allows adding columns at runtime)
+    try {
+      await execute('ALTER TABLE users ADD COLUMN last_login DATETIME');
+    } catch (e) {
+      // ignore if column already exists or if DB driver disallows
+    }
+    // update last_login timestamp
+    try {
+      await execute('UPDATE users SET last_login = ? WHERE id = ?', [new Date().toISOString(), user.id]);
+    } catch (e) {
+      console.error('Failed to update last_login:', e);
+    }
+
     const token = jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET || 'secret_example', { expiresIn: '12h' });
-    return res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+    return res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, last_login: new Date().toISOString() } });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Server error' });

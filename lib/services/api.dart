@@ -150,6 +150,58 @@ class ApiService {
     return _decodeToMap(res.body, res.statusCode);
   }
 
+  // Admin: fetch list of users
+  static Future<List<dynamic>> fetchUsers() async {
+    final url = Uri.parse('$baseUrl/users');
+    final token = await getToken();
+    final res = await client.get(url, headers: headers(token));
+    if (res.statusCode != 200) {
+      // try to decode error message and throw so UI can show it
+      try {
+        final decoded = jsonDecode(res.body);
+        final msg = decoded is Map && decoded['message'] != null ? decoded['message'].toString() : 'Error fetching users';
+        throw Exception(msg);
+      } catch (e) {
+        throw Exception('Error fetching users (status ${res.statusCode})');
+      }
+    }
+    return _decodeToList(res.body, res.statusCode);
+  }
+
+  // Admin: delete user by id
+  static Future<Map<String, dynamic>> deleteUser(int id) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/users/$id');
+    final res = await client.delete(url, headers: headers(token));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  // Admin: get user by id
+  static Future<Map<String, dynamic>> fetchUser(int id) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/users/$id');
+    final res = await client.get(url, headers: headers(token));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  // Admin: update user
+  static Future<Map<String, dynamic>> updateUser(int id, String name, String email, String role, [String? password]) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/users/$id');
+    final body = <String, dynamic>{'name': name, 'email': email, 'role': role};
+    if (password != null && password.isNotEmpty) body['password'] = password;
+    final res = await client.put(url, headers: headers(token), body: jsonEncode(body));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  // Admin: create user (uses register endpoint with role)
+  static Future<Map<String, dynamic>> createUser(String name, String email, String password, String role) async {
+    final url = Uri.parse('$baseUrl/auth/register');
+    final token = await getToken();
+    final res = await client.post(url, headers: headers(token), body: jsonEncode({'name': name, 'email': email, 'password': password, 'role': role}));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
   static Map<String, dynamic> _decodeToMap(String body, int statusCode) {
     if (body.trim().isEmpty) return {'message': 'Empty response from server', 'statusCode': statusCode};
     try {

@@ -3,4 +3,5 @@ class Routes {
   static const continueAs = '/continue';
   static const login = '/login';
   static const home = '/home';
+  static const manageUsers = '/manage-users';
 }

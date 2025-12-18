@@ -29,6 +29,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final p = await ApiService.getProfile();
       _nameCtrl.text = p['name'] ?? '';
       _emailCtrl.text = p['email'] ?? '';
+      // store role/last_login in state for display
+      setState(() {
+        _role = p['role'] ?? 'customer';
+        _lastLogin = p['last_login'] as String? ?? '';
+        _createdAt = p['created_at'] as String? ?? '';
+      });
     } catch (e) {
       if (mounted) {
         messenger.showSnackBar(SnackBar(content: Text('Failed to load profile: $e')));
@@ -99,6 +105,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
+  String _role = 'customer';
+  String _lastLogin = '';
+  String _createdAt = '';
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,6 +118,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Form(
           key: _formKey,
           child: Column(children: [
+            // role and timestamps
+            if (_role.isNotEmpty) Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Row(children: [Text('Role: ', style: TextStyle(fontWeight: FontWeight.bold)), Text(_role)]),
+            ),
+            if (_createdAt.isNotEmpty) Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text('Created: $_createdAt', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            ),
+            if (_lastLogin.isNotEmpty) Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text('Last login: $_lastLogin', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            ),
             TextFormField(controller: _nameCtrl, decoration: const InputDecoration(labelText: 'Name'), validator: (v) => v != null && v.isNotEmpty ? null : 'Required'),
             TextFormField(controller: _emailCtrl, decoration: const InputDecoration(labelText: 'Email'), validator: (v) => v != null && v.contains('@') ? null : 'Invalid Email'),
             TextFormField(controller: _passCtrl, decoration: const InputDecoration(labelText: 'Password (leave blank to keep)'), obscureText: true),
@@ -116,6 +139,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _save, child: const Text('Save'))),
               const SizedBox(height: 12),
               SizedBox(width: double.infinity, child: OutlinedButton(style: OutlinedButton.styleFrom(foregroundColor: Colors.red), onPressed: _loading ? null : _deleteAccount, child: const Text('Delete account'))),
+              const SizedBox(height: 12),
+              // Admin shortcut to Manage Users
+              if (_role == 'admin') SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => Navigator.of(context).pushNamed(Routes.manageUsers), child: const Text('Manage Users'))),
             ])
           ]),
         ),

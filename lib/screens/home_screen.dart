@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../services/api.dart';
 import '../routes.dart';
+import 'notifications_screen.dart';
+import 'product_list_screen.dart';
+import 'discounts_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String role;
@@ -90,11 +94,17 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none)),
-            IconButton(onPressed: () => Navigator.of(context).pushNamed('/products'), icon: const Icon(Icons.list_alt_outlined)),
+                  IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NotificationsScreen())), icon: const Icon(Icons.notifications_none)),
+                IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductListScreen())), icon: const Icon(Icons.list_alt_outlined)),
             Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), boxShadow: [const BoxShadow(color: Color.fromRGBO(0, 0, 0, 0.04), blurRadius: 6)]), child: const Icon(Icons.home, color: Colors.blue)),
-            IconButton(onPressed: () {}, icon: const Icon(Icons.percent)),
-            IconButton(onPressed: () => Navigator.of(context).pushNamed('/profile'), icon: const Icon(Icons.person_outline)),
+            IconButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DiscountsScreen())), icon: const Icon(Icons.percent)),
+            IconButton(
+              onPressed: () {
+                debugPrint('Profile nav button pressed');
+                Navigator.of(context).pushNamed('/profile');
+              },
+              icon: const Icon(Icons.person_outline),
+            ),
           ],
         ),
       ),
@@ -110,14 +120,14 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Admin Controls', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              TextButton(onPressed: () {}, child: const Text('View users'))
+              TextButton(onPressed: () => Navigator.of(context).pushNamed(Routes.manageUsers), child: const Text('View users'))
             ],
           ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Row(children: [
-            Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('Manage Users'))),
+            Expanded(child: ElevatedButton(onPressed: () => Navigator.of(context).pushNamed(Routes.manageUsers), child: const Text('Manage Users'))),
             const SizedBox(width: 12),
             Expanded(child: ElevatedButton(onPressed: () {}, child: const Text('Site Settings'))),
           ]),
