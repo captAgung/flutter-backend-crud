@@ -4,4 +4,5 @@ class Routes {
   static const login = '/login';
   static const home = '/home';
   static const manageUsers = '/manage-users';
+  static const adminUsers = '/admin-users';
 }

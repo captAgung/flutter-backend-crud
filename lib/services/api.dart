@@ -117,6 +117,70 @@ class ApiService {
     return _decodeToMap(res.body, res.statusCode);
   }
 
+  // ---- Admin APIs ----
+  static Future<Map<String, dynamic>> getAdminProfile() async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/profile');
+    final res = await client.get(url, headers: headers(token));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  static Future<Map<String, dynamic>> updateAdminProfile(String name, String email, [String? password]) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/profile');
+    final body = <String, dynamic>{'name': name, 'email': email};
+    if (password != null && password.isNotEmpty) body['password'] = password;
+    final res = await client.put(url, headers: headers(token), body: jsonEncode(body));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  static Future<List<dynamic>> adminListUsers() async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/users');
+    final res = await client.get(url, headers: headers(token));
+    if (res.statusCode != 200) {
+      // Try decode message and throw to be handled by caller
+      try {
+        final decoded = jsonDecode(res.body);
+        final msg = decoded is Map && decoded['message'] != null ? decoded['message'] as String : 'Server error';
+        throw Exception(msg);
+      } catch (e) {
+        throw Exception('Failed to fetch users (status ${res.statusCode})');
+      }
+    }
+    return _decodeToList(res.body, res.statusCode);
+  }
+
+  static Future<Map<String, dynamic>> adminGetUser(int id) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/users/$id');
+    final res = await client.get(url, headers: headers(token));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  static Future<Map<String, dynamic>> adminCreateUser(String name, String email, String password, {String role = 'customer'}) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/users');
+    final res = await client.post(url, headers: headers(token), body: jsonEncode({'name': name, 'email': email, 'password': password, 'role': role}));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  static Future<Map<String, dynamic>> adminUpdateUser(int id, String name, String email, {String? password, String role = 'customer'}) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/users/$id');
+    final body = <String, dynamic>{'name': name, 'email': email, 'role': role};
+    if (password != null && password.isNotEmpty) body['password'] = password;
+    final res = await client.put(url, headers: headers(token), body: jsonEncode(body));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
+  static Future<Map<String, dynamic>> adminDeleteUser(int id) async {
+    final token = await getToken();
+    final url = Uri.parse('$baseUrl/admin/users/$id');
+    final res = await client.delete(url, headers: headers(token));
+    return _decodeToMap(res.body, res.statusCode);
+  }
+
   static Future<List<dynamic>> fetchProducts() async {
     final url = Uri.parse('$baseUrl/products');
     final res = await client.get(url, headers: headers(await getToken()));

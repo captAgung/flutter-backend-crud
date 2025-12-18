@@ -14,6 +14,7 @@ class ProductListScreen extends StatefulWidget {
 class _ProductListScreenState extends State<ProductListScreen> {
   List<dynamic> products = [];
   bool loading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -24,13 +25,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
   Future<void> _fetch() async {
     if (!mounted) return;
     setState(() => loading = true);
-    final messenger = ScaffoldMessenger.of(context);
     try {
       final res = await ApiService.fetchProducts();
       if (!mounted) return;
-      setState(() => products = res);
+      setState(() {
+        products = res;
+        _errorMessage = null;
+      });
     } catch (e) {
-      if (mounted) messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
+      if (mounted) setState(() => _errorMessage = 'Error loading products: $e');
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -59,22 +62,36 @@ class _ProductListScreenState extends State<ProductListScreen> {
       ),
       body: loading
           ? const Center(child: CircularProgressIndicator())
-          : ListView.builder(
-              itemCount: products.length,
-              itemBuilder: (ctx, i) {
-                final p = products[i];
-                return ListTile(
-                  title: Text(p['name'] ?? ''),
-                  subtitle: Text('By ${p['userName'] ?? 'Unknown'}'),
-                  trailing: Text('\$${p['price']}'),
-                  onTap: () async {
-                    final navigator = Navigator.of(context);
-                    await navigator.push(MaterialPageRoute(builder: (_) => ProductDetailScreen(id: p['id'])));
-                    _fetch();
-                  },
-                );
-              },
-            ),
+          : (_errorMessage != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [Text(_errorMessage!, textAlign: TextAlign.center), const SizedBox(height: 12), ElevatedButton(onPressed: _fetch, child: const Text('Retry'))]),
+                  ),
+                )
+              : (products.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [const Text('No products found.'), const SizedBox(height: 12), ElevatedButton(onPressed: _fetch, child: const Text('Refresh'))]),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: products.length,
+                      itemBuilder: (ctx, i) {
+                        final p = products[i];
+                        return ListTile(
+                          title: Text(p['name'] ?? ''),
+                          subtitle: Text('By ${p['userName'] ?? 'Unknown'}'),
+                          trailing: Text('\$${p['price']}'),
+                          onTap: () async {
+                            final navigator = Navigator.of(context);
+                            await navigator.push(MaterialPageRoute(builder: (_) => ProductDetailScreen(id: p['id'])));
+                            _fetch();
+                          },
+                        );
+                      },
+                    ))),
     );
   }
 }

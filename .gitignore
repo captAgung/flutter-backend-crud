@@ -30,7 +30,10 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-#/build/
+# Prevent accidental commits of build artifacts and local DB (already committed files will remain tracked)
+backend/data/foodia.db
+build/
+# If you want to ignore coverage builds uncomment below
 #/coverage/
 
 # Symbolication related

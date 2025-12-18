@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const auth = require('../middleware/auth');
+const ensureRole = require('../middleware/ensureRole');
 
-// GET profile (protected)
-router.get('/profile', auth, async (req, res) => {
+// GET profile (protected) - only for customers
+router.get('/profile', auth, ensureRole('customer'), async (req, res) => {
   try {
       const [rows] = await pool.execute('SELECT id, name, email, role, created_at, last_login FROM users WHERE id = ?', [req.user.id]);
     if (!rows.length) return res.status(404).json({ message: 'Not found' });
@@ -15,8 +16,8 @@ router.get('/profile', auth, async (req, res) => {
   }
 });
 
-// Update profile (protected)
-router.put('/profile', auth, async (req, res) => {
+// Update profile (protected) - only for customers
+router.put('/profile', auth, ensureRole('customer'), async (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email) return res.status(400).json({ message: 'Missing fields' });
   try {
@@ -41,8 +42,8 @@ router.put('/profile', auth, async (req, res) => {
   }
 });
 
-// Delete profile (protected)
-router.delete('/profile', auth, async (req, res) => {
+// Delete profile (protected) - only for customers
+router.delete('/profile', auth, ensureRole('customer'), async (req, res) => {
   try {
     // revoke current token for safety
     const authHeader = req.headers.authorization;

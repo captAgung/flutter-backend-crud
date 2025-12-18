@@ -5,6 +5,7 @@ import '../routes.dart';
 import 'notifications_screen.dart';
 import 'product_list_screen.dart';
 import 'discounts_screen.dart';
+// ignore: unused_import
 import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {

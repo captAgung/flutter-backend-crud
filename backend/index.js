@@ -21,6 +21,7 @@ const db = require('./src/db');
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/users', require('./src/routes/users'));
 app.use('/api/products', require('./src/routes/products'));
+app.use('/api/admin', require('./src/routes/admin'));
 
 app.get('/', (req, res) => res.json({ message: 'Foodia backend is running' }));
 // Health-check for quick browser/testing
